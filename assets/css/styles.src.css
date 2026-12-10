@@ -1,0 +1,111 @@
+@import "tailwindcss" source(none);
+@source "../../*.html";
+@source "../js/app.js";
+
+@theme {
+  --color-azul: #010183;
+  --color-azul-700: #14149a;
+  --color-azul-300: #8d91d6;
+  --color-rojo: #e10001;
+  --color-rojo-700: #b80001;
+  --color-tinta: #23244f;
+  --color-niebla: #f3f4fb;
+  --color-bruma: #e3e6f6;
+  --font-display: "Crimson Text", "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --animate-latido: latido 2.4s ease-in-out infinite;
+  --animate-desfile: desfile 45s linear infinite;
+  @keyframes latido { 0%,100%{transform:scale(1)} 12%{transform:scale(1.14)} 24%{transform:scale(1)} 36%{transform:scale(1.08)} 50%{transform:scale(1)} }
+  @keyframes desfile { to { transform: translateX(-50%) } }
+}
+
+/* Formas tomadas de las alas del logo */
+@utility hoja { border-radius: 2.75rem 0.35rem; }
+@utility hoja-inv { border-radius: 0.35rem 2.75rem; }
+@utility hoja-sm { border-radius: 1.25rem 0.25rem; }
+@utility contenedor { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+
+@view-transition { navigation: auto; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 7.5rem; }
+  body { @apply bg-white text-tinta font-sans antialiased; overflow-x: clip; }
+  h1, h2, h3, h4 { @apply font-display font-bold text-azul; text-wrap: balance; line-height: 1.08; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-rojo); outline-offset: 3px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .titulo { @apply text-4xl md:text-5xl; }
+  /* La barra roja del logo, como subrayado de cada título de sección */
+  .subrayado::after { content: ""; display: block; width: 6rem; height: 5px; margin-top: .85rem; background: var(--color-rojo); transform-origin: left; transition: transform .9s cubic-bezier(.2,.8,.2,1) .15s; }
+  .js .subrayado:not(.visto)::after { transform: scaleX(0); }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-all duration-300; border-radius: 1.4rem .3rem; }
+  .btn:hover { border-radius: .3rem 1.4rem; transform: translateY(-2px); }
+  .btn-azul { @apply bg-azul text-white hover:bg-azul-700; }
+  .btn-rojo { @apply bg-rojo text-white hover:bg-rojo-700; }
+  .btn-linea { @apply bg-white text-azul ring-2 ring-inset ring-azul hover:bg-azul hover:text-white; }
+
+  .enlace { @apply inline-flex items-center gap-2 font-semibold text-azul; }
+  .enlace::before { content: ""; width: .6rem; height: .6rem; border-radius: 99px; background: var(--color-rojo); transition: width .35s; }
+  .enlace:hover::before, a:hover > .enlace::before { width: 2rem; }
+
+  .nav-link { @apply relative flex items-center gap-1 py-3 text-[0.95rem] font-medium text-azul; }
+  .nav-link::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 8px; height: 8px; border-radius: 99px; background: var(--color-rojo); transform: translateX(-50%) scale(0); transition: transform .25s, width .25s; }
+  .nav-link:hover::after { transform: translateX(-50%) scale(1); }
+  .nav-link[aria-current="page"]::after { transform: translateX(-50%) scale(1); width: 1.75rem; }
+  .sub { @apply invisible absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 translate-y-2 bg-white p-2 opacity-0 shadow-2xl shadow-azul/15 ring-1 ring-bruma transition-all duration-200; border-radius: .35rem 1.75rem; }
+  .con-sub:hover .sub, .con-sub:focus-within .sub { @apply visible translate-y-0 opacity-100; }
+  .con-sub.cerrado .sub { @apply invisible opacity-0; }
+  .sub a { @apply block px-3 py-2 text-sm text-tinta transition-all hover:bg-niebla hover:pl-5 hover:text-azul; border-radius: .8rem .2rem; }
+
+  /* Relleno azul que nace donde está el cursor */
+  .foco { position: relative; isolation: isolate; overflow: hidden; }
+  .foco::before { content: ""; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 45rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-azul); transform: translate(-50%, -50%) scale(0); transition: transform .55s cubic-bezier(.2,.7,.3,1); }
+  .foco:hover::before, .foco:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+
+  .campo { @apply w-full border-2 border-bruma bg-white px-4 py-3 text-tinta transition-colors placeholder:text-tinta/45 hover:border-azul-300 focus:border-azul focus:outline-none; border-radius: .9rem .2rem; }
+  .campo:focus-visible { outline: 3px solid var(--color-rojo); outline-offset: 2px; }
+  .campo[aria-invalid="true"] { @apply border-rojo; }
+  .chip { @apply border-2 border-bruma bg-white px-4 py-2 text-sm font-semibold text-azul transition-all hover:border-azul; border-radius: 1rem .2rem; }
+  .chip[aria-pressed="true"] { @apply border-azul bg-azul text-white; }
+  .ejemplo { @apply inline-block bg-bruma px-2.5 py-0.5 text-xs font-semibold text-azul; border-radius: .6rem .15rem; }
+
+  .js .aparece { opacity: 0; transform: translateY(1.5rem); transition: opacity .6s, transform .6s; transition-delay: var(--d, 0s); }
+  .js .aparece.visto { opacity: 1; transform: none; }
+
+  /* Emblema del inicio */
+  .ala-a, .ala-b { transform-box: view-box; transform-origin: 227.7px 120.25px; }
+  .ala-a { animation: entra-a 1.4s cubic-bezier(.2,.8,.2,1) both, respira 7s ease-in-out 1.4s infinite; }
+  .ala-b { animation: entra-b 1.4s cubic-bezier(.2,.8,.2,1) both, respira 7s ease-in-out 1.4s infinite; }
+  .punto { transform-box: fill-box; transform-origin: center; animation: nace .7s cubic-bezier(.3,1.6,.5,1) .9s both, latido 2.4s ease-in-out 1.8s infinite; }
+  .onda { transform-box: fill-box; transform-origin: center; animation: onda 4.8s ease-out infinite; }
+  @keyframes entra-a { from { opacity: 0; transform: rotate(-110deg) scale(.6) } }
+  @keyframes entra-b { from { opacity: 0; transform: rotate(-110deg) scale(.6) } }
+  @keyframes respira { 50% { transform: rotate(6deg) } }
+  @keyframes nace { from { opacity: 0; transform: scale(0) } }
+  @keyframes onda { from { opacity: .7; transform: scale(.28) } to { opacity: 0; transform: scale(1) } }
+
+  dialog::backdrop { background: rgb(1 1 80 / .6); backdrop-filter: blur(3px); }
+  dialog[open] { animation: abre .3s ease-out; }
+  @keyframes abre { from { opacity: 0; transform: translateY(1rem) } }
+  details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+}
+
+.marco-cinta:hover .cinta { animation-play-state: paused; }
+
+/* Fuera de @layer para ganar a las utilidades de color */
+.foco * { transition: color .3s; }
+.foco:hover *, .foco:focus-visible * { color: white; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .aparece { opacity: 1; transform: none; }
+  .js .subrayado::after { transform: none !important; }
+}
+
+/* Flotación de las tarjetas del inicio */
+@keyframes flota { 50% { translate: 0 -10px } }
